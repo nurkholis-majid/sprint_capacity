@@ -5,1211 +5,763 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sprint Capacity Calculator</title>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap"
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet">
   <style>
     :root {
-      --bg: #f5f3ee;
-      --bg2: #ffffff;
-      --bg3: #f0ede6;
-      --bg4: #e8e4da;
-      --border: #ddd9cf;
-      --border2: #c8c3b5;
-      --text: #1a1814;
-      --text2: #5c5849;
-      --text3: #9c9484;
-      --lead: #b45309;
-      --lead-bg: #fef3c7;
-      --lead-bdr: #fcd34d;
-      --dev: #1d4ed8;
-      --dev-bg: #eff6ff;
-      --dev-bdr: #bfdbfe;
-      --qa: #15803d;
-      --qa-bg: #f0fdf4;
-      --qa-bdr: #bbf7d0;
-      --danger: #dc2626;
-      --warn: #d97706;
-      --r-sm: 6px;
-      --r-md: 10px;
-      --font: 'Poppins', sans-serif;
-      --mono: 'Poppins', sans-serif;
-      --shadow: 0 1px 3px rgba(0, 0, 0, 0.07), 0 1px 2px rgba(0, 0, 0, 0.04);
-      --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.09), 0 2px 4px rgba(0, 0, 0, 0.04);
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --soft: #f1f4f9;
+      --line: #e7ebf2;
+      --ink: #131c2e;
+      --muted: #5d6880;
+      --primary: #2563eb;
+      --lead: #7c4ddb;
+      --lead-soft: #f0eafd;
+      --dev: #2f6bed;
+      --dev-soft: #e8f0fe;
+      --qa: #0b8574;
+      --qa-soft: #e0f5f1;
+      --leave: #f7b740;
+      --event: #dde3ed;
+      --danger: #c2352b;
+      --font: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
     }
 
-    *,
-    *::before,
-    *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      background: var(--bg);
-    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--ink);
       background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 36px 20px 60px;
-      position: relative;
+      padding: 32px 24px 64px;
+      -webkit-font-smoothing: antialiased;
     }
 
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background-image: radial-gradient(circle, #c8c3b5 1px, transparent 1px);
-      background-size: 24px 24px;
-      opacity: 0.45;
-      pointer-events: none;
-      z-index: 0;
-    }
+    b, strong { font-weight: 700; }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; }
+    :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .page { max-width: 1120px; margin: 0 auto; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+    h2 { font-size: 15px; font-weight: 700; }
 
-    .page {
-      position: relative;
-      z-index: 1;
-      max-width: 1100px;
-      margin: 0 auto;
-    }
+    .lead { --role: var(--lead); --role-soft: var(--lead-soft); }
+    .dev { --role: var(--dev); --role-soft: var(--dev-soft); }
+    .qa { --role: var(--qa); --role-soft: var(--qa-soft); }
 
-    /* ─── Header ─── */
+    /* Header */
     .header {
       display: flex;
-      align-items: flex-end;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 24px;
+      margin-bottom: 20px;
+    }
+    h1 { font-size: 22px; font-weight: 700; letter-spacing: -.015em; line-height: 1.3; }
+    .save-status { color: var(--muted); font-size: 13px; }
+    .save-status.is-error { color: var(--danger); }
+    .actions { display: flex; gap: 4px; }
+    .btn {
+      min-height: 36px;
+      padding: 6px 12px;
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--muted);
+      background: none;
+      border: 0;
+      border-radius: 9px;
+    }
+    .btn:hover:not(:disabled) { background: #e8ecf4; color: var(--ink); }
+    .btn:disabled { opacity: .45; }
+
+    /* Hasil */
+    .result {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 40px;
+      align-items: center;
+      padding: 24px 28px;
+      margin-bottom: 16px;
+    }
+    .result h2 { font-size: 14px; font-weight: 500; color: var(--muted); }
+    .total { display: flex; align-items: baseline; gap: 8px; line-height: 1.1; }
+    .total b { font-size: 64px; letter-spacing: -.04em; }
+    .total span { font-size: 20px; font-weight: 600; color: var(--muted); }
+    .rounding { font-size: 13px; color: var(--muted); min-height: 20px; }
+    .health { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 14px; }
+    .health strong { font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 99px; }
+    .health.full strong { background: #e2f6ea; color: #17693c; }
+    .health.reduced strong { background: #fef2d8; color: #875200; }
+    .health.low strong { background: #fde8e6; color: #a92a21; }
+    .health span { font-size: 13px; color: var(--muted); }
+    .split { display: flex; gap: 4px; height: 12px; }
+    .split i { background: var(--role); border-radius: 99px; min-width: 6px; transition: width .25s ease; }
+    .split:empty { background: var(--soft); border-radius: 99px; }
+    .role-rows { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+    .role-row { font-size: 13px; color: var(--muted); }
+    .role-row span { display: flex; align-items: center; gap: 7px; }
+    .role-row i { width: 8px; height: 8px; border-radius: 50%; background: var(--role); flex: none; }
+    .role-row b { display: block; font-size: 18px; color: var(--ink); line-height: 1.5; }
+
+    .layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 16px; align-items: start; }
+
+    /* Pengaturan */
+    .settings { padding: 20px; }
+    .settings h2 + .field { margin-top: 10px; }
+    .settings h2:not(:first-child) { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
+    .field { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
+    .field label { font-weight: 500; line-height: 1.35; }
+    .effective {
+      display: flex;
       justify-content: space-between;
       gap: 12px;
-      padding-bottom: 20px;
-      border-bottom: 2px solid var(--text);
-      margin-bottom: 24px;
-    }
-
-    .title {
-      font-family: var(--font);
-      font-size: 26px;
-      font-weight: 600;
-      letter-spacing: -0.4px;
-      line-height: 1.15;
-    }
-
-    .subtitle {
-      font-size: 12px;
-      color: var(--text3);
-      font-family: var(--mono);
-      margin-top: 4px;
-    }
-
-    .sprint-badge {
-      font-family: var(--mono);
-      font-size: 9px;
-      letter-spacing: 0.12em;
-      color: var(--bg2);
-      background: var(--text);
-      padding: 5px 10px;
-      border-radius: 2px;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    /* ─── Two-column layout ─── */
-    .layout {
-      display: grid;
-      grid-template-columns: 1fr 360px;
-      gap: 16px;
-      align-items: start;
-    }
-
-    .left-panel {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .right-panel {
-      position: sticky;
-      top: 20px;
-      min-width: 0;
-    }
-
-    /* ─── Card ─── */
-    .card {
-      background: var(--bg2);
-      border: 1px solid var(--border);
-      border-radius: var(--r-md);
-      padding: 18px 20px;
-      box-shadow: var(--shadow);
-    }
-
-    .card-title {
-      font-family: var(--mono);
-      font-size: 9px;
-      font-weight: 500;
-      color: var(--text3);
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .card-title::after {
-      content: '';
-      flex: 1;
-      height: 1px;
-      background: var(--border);
-    }
-
-    /* ─── Config grid ─── */
-    .config-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-    }
-
-    .config-item label {
-      font-size: 11px;
-      color: var(--text2);
-      display: block;
-      margin-bottom: 6px;
-      font-family: var(--mono);
-    }
-
-    .input-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .input-row input {
-      width: 76px;
-      padding: 7px 10px;
-      font-size: 16px;
-      font-family: var(--mono);
-      font-weight: 500;
-      color: var(--text);
-      background: var(--bg3);
-      border: 1px solid var(--border2);
-      border-radius: var(--r-sm);
-      outline: none;
-      transition: border-color .15s, box-shadow .15s;
-      -moz-appearance: textfield;
-    }
-
-    .input-row input::-webkit-outer-spin-button,
-    .input-row input::-webkit-inner-spin-button {
-      -webkit-appearance: none;
-    }
-
-    .input-row input:focus {
-      border-color: var(--text);
-      box-shadow: 0 0 0 3px rgba(26, 24, 20, .08);
-    }
-
-    .input-unit {
-      font-size: 11px;
-      color: var(--text3);
-      font-family: var(--mono);
-    }
-
-    .input-hint {
-      font-size: 10px;
-      color: var(--text3);
-      margin-top: 4px;
-      font-family: var(--mono);
-    }
-
-    /* ─── SP role cards ─── */
-    .sp-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 8px;
-    }
-
-    .sp-card {
-      border-radius: var(--r-sm);
-      padding: 12px 14px;
-      border: 1px solid;
-    }
-
-    .sp-card.lead {
-      background: var(--lead-bg);
-      border-color: var(--lead-bdr);
-    }
-
-    .sp-card.dev {
-      background: var(--dev-bg);
-      border-color: var(--dev-bdr);
-    }
-
-    .sp-card.qa {
-      background: var(--qa-bg);
-      border-color: var(--qa-bdr);
-    }
-
-    .sp-role-label {
-      font-family: var(--mono);
-      font-size: 9px;
-      font-weight: 500;
-      letter-spacing: .09em;
-      text-transform: uppercase;
-      margin-bottom: 8px;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .sp-role-label .dot {
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .sp-input {
-      width: 100%;
-      padding: 3px 0;
-      font-size: 24px;
-      font-family: var(--mono);
-      font-weight: 500;
-      background: none;
-      border: none;
-      border-bottom: 2px solid;
-      outline: none;
-      transition: border-color .15s;
-      -moz-appearance: textfield;
-    }
-
-    .sp-input::-webkit-outer-spin-button,
-    .sp-input::-webkit-inner-spin-button {
-      -webkit-appearance: none;
-    }
-
-    .sp-card.lead .sp-input {
-      color: var(--lead);
-      border-bottom-color: var(--lead-bdr);
-    }
-
-    .sp-card.dev .sp-input {
-      color: var(--dev);
-      border-bottom-color: var(--dev-bdr);
-    }
-
-    .sp-card.qa .sp-input {
-      color: var(--qa);
-      border-bottom-color: var(--qa-bdr);
-    }
-
-    .sp-card.lead .sp-input:focus {
-      border-bottom-color: var(--lead);
-    }
-
-    .sp-card.dev .sp-input:focus {
-      border-bottom-color: var(--dev);
-    }
-
-    .sp-card.qa .sp-input:focus {
-      border-bottom-color: var(--qa);
-    }
-
-    .sp-unit {
-      font-size: 10px;
-      color: var(--text3);
-      margin-top: 4px;
-      font-family: var(--mono);
-    }
-
-    /* ─── Member list ─── */
-    .member-list {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .member-card {
-      background: var(--bg3);
-      border: 1px solid var(--border);
-      border-radius: var(--r-sm);
+      margin-top: 8px;
       padding: 10px 12px;
-      position: relative;
-      overflow: hidden;
-      transition: border-color .15s, box-shadow .15s;
-    }
-
-    .member-card:hover {
-      border-color: var(--border2);
-      box-shadow: var(--shadow);
-    }
-
-    .member-card::before {
-      content: '';
-      position: absolute;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      width: 3px;
-    }
-
-    .member-card.role-lead::before {
-      background: var(--lead);
-    }
-
-    .member-card.role-dev::before {
-      background: var(--dev);
-    }
-
-    .member-card.role-qa::before {
-      background: var(--qa);
-    }
-
-    .member-top {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-
-    .role-badge {
-      font-family: var(--mono);
-      font-size: 9px;
-      font-weight: 500;
-      letter-spacing: .07em;
-      padding: 2px 6px;
-      border-radius: 2px;
-      flex-shrink: 0;
-    }
-
-    .badge-lead {
-      background: var(--lead-bg);
-      color: var(--lead);
-      border: 1px solid var(--lead-bdr);
-    }
-
-    .badge-dev {
-      background: var(--dev-bg);
-      color: var(--dev);
-      border: 1px solid var(--dev-bdr);
-    }
-
-    .badge-qa {
-      background: var(--qa-bg);
-      color: var(--qa);
-      border: 1px solid var(--qa-bdr);
-    }
-
-    .member-name {
+      background: var(--soft);
+      border-radius: 10px;
       font-size: 13px;
-      font-weight: 500;
-      color: var(--text);
-      background: none;
-      border: none;
-      outline: none;
-      width: 100%;
-      padding: 0;
-      font-family: var(--font);
-      cursor: text;
+      color: var(--muted);
     }
+    .effective b { color: var(--ink); white-space: nowrap; }
 
-    .member-name:focus {
-      border-bottom: 1px solid var(--border2);
-    }
-
-    .remove-btn {
-      margin-left: auto;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: none;
-      border: none;
-      cursor: pointer;
-      color: var(--text3);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      transition: background .15s, color .15s;
-      flex-shrink: 0;
-    }
-
-    .remove-btn:hover {
-      background: #fee2e2;
-      color: var(--danger);
-    }
-
-    .leave-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .leave-label {
-      font-size: 11px;
-      color: var(--text3);
-      flex: 1;
-      font-family: var(--mono);
-    }
-
-    .leave-input {
-      width: 48px;
-      padding: 3px 7px;
-      font-size: 13px;
-      font-family: var(--mono);
-      color: var(--text);
-      background: var(--bg2);
-      border: 1px solid var(--border2);
-      border-radius: 4px;
-      outline: none;
-      text-align: center;
-      transition: border-color .15s;
-      -moz-appearance: textfield;
-    }
-
-    .leave-input::-webkit-outer-spin-button,
-    .leave-input::-webkit-inner-spin-button {
-      -webkit-appearance: none;
-    }
-
-    .leave-input:focus {
-      border-color: var(--text);
-    }
-
-    .leave-unit {
-      font-size: 11px;
-      color: var(--text3);
-      font-family: var(--mono);
-    }
-
-    .add-buttons {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 7px;
-      margin-top: 8px;
-    }
-
-    .add-btn {
-      font-size: 11px;
-      font-family: var(--mono);
-      padding: 7px 8px;
-      border-radius: var(--r-sm);
-      cursor: pointer;
-      border: 1px dashed;
-      background: none;
-      transition: background .15s;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-    }
-
-    .add-btn-lead {
-      color: var(--lead);
-      border-color: var(--lead-bdr);
-    }
-
-    .add-btn-lead:hover {
-      background: var(--lead-bg);
-    }
-
-    .add-btn-dev {
-      color: var(--dev);
-      border-color: var(--dev-bdr);
-    }
-
-    .add-btn-dev:hover {
-      background: var(--dev-bg);
-    }
-
-    .add-btn-qa {
-      color: var(--qa);
-      border-color: var(--qa-bdr);
-    }
-
-    .add-btn-qa:hover {
-      background: var(--qa-bg);
-    }
-
-    /* ─── Result card (right column) ─── */
-    .result-card {
-      background: var(--bg2);
-      border: 1px solid var(--border);
-      border-radius: var(--r-md);
-      overflow: hidden;
-      box-shadow: var(--shadow-md);
-    }
-
-    /* Hero */
-    .result-hero {
-      background: var(--text);
-      padding: 22px 22px 18px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .result-hero::after {
-      content: 'SP';
-      position: absolute;
-      right: 14px;
-      bottom: -14px;
-      font-family: var(--mono);
-      font-size: 90px;
-      font-weight: 500;
-      color: rgba(255, 255, 255, 0.04);
-      pointer-events: none;
-      line-height: 1;
-      letter-spacing: -3px;
-    }
-
-    .result-hero-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      margin-bottom: 10px;
-      gap: 8px;
-    }
-
-    .result-hero-label {
-      font-family: var(--mono);
-      font-size: 9px;
-      color: rgba(255, 255, 255, .4);
-      letter-spacing: .1em;
-      text-transform: uppercase;
-      padding-top: 2px;
-    }
-
-    .health-badge {
-      font-family: var(--mono);
-      font-size: 10px;
-      font-weight: 500;
-      padding: 4px 10px;
-      border-radius: 3px;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      border: 1px solid;
-      position: relative;
-      z-index: 1;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .health-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .result-sp-value {
-      font-family: var(--mono);
-      font-size: 52px;
-      font-weight: 500;
-      color: #fff;
-      line-height: 1;
-      letter-spacing: -2px;
-    }
-
-    .result-sp-unit {
+    /* Stepper */
+    .stepper { display: inline-flex; align-items: center; padding: 3px; background: var(--soft); border-radius: 10px; flex: none; }
+    .stepper button {
+      width: 28px;
+      height: 28px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--surface);
+      box-shadow: 0 1px 2px rgba(19, 28, 46, .12);
+      color: var(--muted);
       font-size: 16px;
-      color: rgba(255, 255, 255, .45);
-      margin-left: 3px;
-      font-family: var(--mono);
+      line-height: 1;
     }
+    .stepper button:hover:not(:disabled) { color: var(--primary); }
+    .stepper button:disabled { background: none; box-shadow: none; opacity: .4; }
+    .stepper input { width: 42px; height: 28px; text-align: center; font-weight: 600; border: 0; background: none; border-radius: 7px; }
+    .stepper input:focus { background: var(--surface); }
+    .stepper.has-note { box-shadow: 0 0 0 1.5px var(--danger); }
+    .note { color: var(--danger); font-size: 12px; line-height: 1.4; }
+    .note:empty { display: none; }
+    .settings .note { text-align: right; padding-bottom: 6px; }
 
-    .result-formula {
-      font-size: 10px;
-      color: rgba(255, 255, 255, .3);
-      margin-top: 8px;
-      font-family: var(--mono);
-      line-height: 1.6;
-      word-break: break-word;
-      white-space: pre-line;
-    }
+    /* Tim */
+    .team-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; padding: 20px 24px 14px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--muted); }
+    .legend span { display: inline-flex; align-items: center; gap: 7px; }
+    .legend i { width: 14px; height: 8px; border-radius: 99px; }
+    .k-work { background: linear-gradient(90deg, var(--lead) 33%, var(--dev) 33% 67%, var(--qa) 67%); }
+    .k-leave { background: var(--leave); }
+    .k-event { background: var(--event); }
 
-    /* Metrics 2×2 */
-    .metrics-grid {
+    .member {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 40px 150px minmax(0, 1fr) auto 28px;
+      grid-template-areas: "avatar who strip leave del" "note note note note note";
+      align-items: center;
+      column-gap: 14px;
+      padding: 12px 24px;
+      border-top: 1px solid var(--line);
     }
-
-    .metric-item {
-      padding: 12px 16px;
-      border-right: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .metric-item:nth-child(2n) {
-      border-right: none;
-    }
-
-    .metric-item:nth-last-child(-n+2) {
-      border-bottom: none;
-    }
-
-    .metric-label {
-      font-family: var(--mono);
-      font-size: 9px;
-      color: var(--text3);
-      text-transform: uppercase;
-      letter-spacing: .1em;
-      margin-bottom: 4px;
-    }
-
-    .metric-val {
-      font-size: 20px;
-      font-weight: 500;
-      font-family: var(--mono);
-      color: var(--text);
-    }
-
-    .metric-unit {
-      font-size: 10px;
-      color: var(--text3);
-      margin-top: 1px;
-      font-family: var(--mono);
-    }
-
-    /* Warning */
-    .warn-bar {
-      padding: 9px 16px;
-      font-size: 11px;
-      font-family: var(--mono);
-      display: flex;
-      align-items: flex-start;
-      gap: 7px;
-      border-top: 1px solid var(--border);
-      background: #fffbeb;
-      color: var(--warn);
-      line-height: 1.4;
-    }
-
-    .warn-dot {
-      width: 6px;
-      height: 6px;
+    .avatar {
+      grid-area: avatar;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
-      background: currentColor;
-      flex-shrink: 0;
-      margin-top: 2px;
-    }
-
-    /* Breakdown */
-    .breakdown {
-      padding: 14px 18px;
-      border-top: 1px solid var(--border);
-    }
-
-    .breakdown-title {
-      font-family: var(--mono);
-      font-size: 9px;
-      color: var(--text3);
-      text-transform: uppercase;
-      letter-spacing: .12em;
-      margin-bottom: 10px;
-    }
-
-    .bd-row {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      padding: 7px 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .bd-row:last-child {
-      border-bottom: none;
-    }
-
-    .bd-top {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .bd-name {
-      font-size: 12px;
-      color: var(--text);
-      font-family: var(--font);
-    }
-
-    .bd-meta {
-      margin-left: auto;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .bd-days {
-      font-size: 10px;
-      color: var(--text3);
-      font-family: var(--mono);
-    }
-
-    .bd-sp {
+      display: grid;
+      place-items: center;
       font-size: 13px;
-      font-weight: 500;
-      font-family: var(--mono);
+      font-weight: 700;
+      background: var(--role-soft);
+      color: var(--role);
     }
-
-    .bd-leave-tag {
-      font-size: 9px;
-      background: #fffbeb;
-      color: var(--warn);
-      padding: 1px 5px;
-      border-radius: 2px;
-      font-family: var(--mono);
-      border: 1px solid #fcd34d;
+    .who { grid-area: who; min-width: 0; }
+    .member-name {
+      display: block;
+      width: 100%;
+      font-weight: 600;
+      padding: 1px 6px;
+      margin-left: -6px;
+      background: none;
+      border: 0;
+      border-radius: 6px;
+      text-overflow: ellipsis;
     }
-
-    .bd-bar-wrap {
-      height: 3px;
-      background: var(--bg4);
-      border-radius: 2px;
-      overflow: hidden;
+    .member-name:hover { background: var(--soft); }
+    .who small { display: block; font-size: 13px; color: var(--muted); }
+    .days { grid-area: strip; display: flex; align-items: center; gap: 14px; }
+    .strip { flex: 1; display: flex; gap: 4px; height: 10px; }
+    .strip i { flex: 1 1 0; border-radius: 99px; overflow: hidden; display: flex; }
+    .strip b { display: block; height: 100%; }
+    .strip .work { background: var(--role); }
+    .strip .leave { background: var(--leave); }
+    .strip .event { background: var(--event); }
+    .day-count { flex: none; min-width: 54px; text-align: right; font-weight: 600; white-space: nowrap; }
+    .leave-field { grid-area: leave; margin-left: 14px; display: inline-flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+    .leave-field input { color: var(--ink); font-size: 14px; }
+    .remove {
+      grid-area: del;
+      width: 28px;
+      height: 28px;
+      border: 0;
+      border-radius: 8px;
+      background: none;
+      color: #8b95a9;
+      font-size: 18px;
+      line-height: 1;
     }
+    .remove:disabled { opacity: .35; }
+    .remove:hover:not(:disabled) { background: #fde8e6; color: var(--danger); }
+    .member .note { grid-area: note; padding-top: 6px; text-align: right; }
 
-    .bd-bar {
-      height: 100%;
-      border-radius: 2px;
-      transition: width .4s ease;
+    .add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 14px 24px 18px; border-top: 1px solid var(--line); }
+    .add span { color: var(--muted); font-size: 13px; margin-right: 4px; }
+    .add button {
+      min-height: 34px;
+      padding: 5px 13px;
+      border: 0;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--role-soft);
+      color: var(--role);
     }
+    .add button:hover { box-shadow: inset 0 0 0 1.5px var(--role); }
 
-    /* Team comp footer */
-    .team-comp {
-      padding: 10px 18px;
-      background: var(--bg3);
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .comp-row {
+    .mobile-total { display: none; }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 16px;
+      width: max-content;
+      max-width: calc(100vw - 32px);
+      padding: 8px 8px 8px 18px;
+      background: var(--ink);
+      color: #fff;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(19, 28, 46, .22);
+      z-index: 5;
+      overflow-wrap: anywhere;
+    }
+    .toast[hidden] { display: none; }
+    .toast button { border: 0; background: #2c3950; font-weight: 600; padding: 7px 12px; border-radius: 8px; color: #fff; }
+    .toast button:focus-visible { outline-color: #fff; }
+
+    /* Hasil tetap terlihat saat daftar tim panjang */
+    @media (min-width: 941px) and (min-height: 700px) {
+      .result { position: sticky; top: 12px; z-index: 3; box-shadow: 0 6px 20px rgba(19, 28, 46, .05); }
     }
 
-    .comp-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .comp-label {
-      font-size: 11px;
-      color: var(--text2);
-      font-family: var(--mono);
-    }
-
-    .comp-val {
-      margin-left: auto;
-      font-size: 11px;
-      font-family: var(--mono);
-      color: var(--text3);
-    }
-
-    .comp-divider {
-      height: 1px;
-      background: var(--border);
-      margin: 2px 0;
-    }
-
-    .comp-eff-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .comp-eff-label {
-      font-size: 10px;
-      color: var(--text3);
-      font-family: var(--mono);
-    }
-
-    .comp-eff-val {
-      font-size: 10px;
-      color: var(--text3);
-      font-family: var(--mono);
-    }
-
-    /* ─── Responsive ─── */
-    @media (max-width: 820px) {
-      .layout {
-        grid-template-columns: 1fr;
+    @media (max-width: 940px) {
+      body { padding-bottom: 110px; }
+      .layout { grid-template-columns: minmax(0, 1fr); }
+      .result { grid-template-columns: 200px minmax(0, 1fr); gap: 24px; }
+      .mobile-total {
+        position: fixed;
+        inset: auto 0 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 24px;
+        background: var(--surface);
+        border-top: 1px solid var(--line);
+        box-shadow: 0 -4px 16px rgba(19, 28, 46, .06);
+        z-index: 4;
       }
-
-      .right-panel {
-        position: static;
-      }
+      .mobile-total span { color: var(--muted); }
+      .mobile-total b { font-size: 20px; }
+      .toast { bottom: 72px; }
     }
 
-    @media (max-width: 600px) {
-      body {
-        padding: 20px 12px 48px;
+    @media (max-width: 640px) {
+      body { padding: 20px 14px 110px; }
+      .actions { margin-left: -12px; }
+      .result { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 20px; }
+      .role-rows { gap: 10px; }
+      .role-row span { align-items: baseline; line-height: 1.35; min-height: 2.7em; }
+      .team-head { padding: 18px 18px 12px; }
+      .member {
+        grid-template-columns: 40px minmax(0, 1fr) 36px;
+        grid-template-areas: "avatar who del" "strip strip strip" "leave leave leave" "note note note";
+        row-gap: 10px;
+        padding: 14px 18px;
       }
-
-      .header {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 8px;
-      }
-
-      .title {
-        font-size: 22px;
-      }
-
-      .config-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .sp-row {
-        grid-template-columns: 1fr;
-      }
-
-      .member-list {
-        grid-template-columns: 1fr;
-      }
-
-      .add-buttons {
-        grid-template-columns: 1fr;
-      }
-
-      .result-sp-value {
-        font-size: 40px;
-      }
-
-      .metrics-grid {
-        grid-template-columns: 1fr 1fr;
-      }
+      .leave-field { justify-content: space-between; margin-left: 0; }
+      .stepper button { width: 38px; height: 38px; }
+      .stepper input { height: 38px; width: 48px; }
+      .stepper input, .leave-field input, .member-name { font-size: 16px; }
+      .remove { width: 36px; height: 36px; }
+      .add { padding: 14px 18px 18px; }
+      .add span { flex-basis: 100%; }
+      .add button { min-height: 40px; }
+      .mobile-total { padding: 12px 18px; }
     }
 
-    /* Animate in */
-    @keyframes fadeUp {
-      from {
-        opacity: 0;
-        transform: translateY(8px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    .card {
-      animation: fadeUp .25s ease both;
-    }
-
-    .card:nth-child(1) {
-      animation-delay: .04s;
-    }
-
-    .card:nth-child(2) {
-      animation-delay: .08s;
-    }
-
-    .card:nth-child(3) {
-      animation-delay: .12s;
-    }
-
-    .result-card {
-      animation: fadeUp .25s .16s ease both;
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
     }
   </style>
 </head>
 
 <body>
   <div class="page">
-
-    <div class="header">
+    <header class="header">
       <div>
-        <h1 class="title">Sprint Capacity Calculator</h1>
+        <h1>Sprint Capacity Calculator</h1>
+        <p class="save-status" id="save-status"></p>
       </div>
-      <span class="sprint-badge">AGILE SCRUM</span>
-    </div>
+      <div class="actions">
+        <button class="btn" type="button" id="clear-leave">Kosongkan cuti</button>
+        <button class="btn" type="button" id="reset">Reset ke awal</button>
+      </div>
+    </header>
+
+    <section class="result card" aria-labelledby="result-title">
+      <div>
+        <h2 id="result-title">Kapasitas sprint</h2>
+        <div class="total"><b id="total-sp"></b><span>SP</span></div>
+        <p class="rounding" id="rounding"></p>
+      </div>
+      <div>
+        <div class="health" id="health"><strong></strong><span></span></div>
+        <div class="split" id="split" aria-hidden="true"></div>
+        <div class="role-rows" id="role-rows"></div>
+      </div>
+    </section>
 
     <div class="layout">
+      <section class="settings card" aria-label="Pengaturan sprint">
+        <h2>Hari sprint</h2>
+        <div class="field"><label for="sprint-days">Hari kerja</label><div id="slot-days"></div></div>
+        <div id="note-days"></div>
+        <div class="field"><label for="event-days">Scrum event dan libur</label><div id="slot-event"></div></div>
+        <div id="note-event"></div>
+        <div class="effective"><span>Hari efektif per orang</span><b id="eff-days"></b></div>
+        <h2>SP per hari</h2>
+        <div id="rates"></div>
+      </section>
 
-      <!-- LEFT: input sections -->
-      <div class="left-panel">
-
-        <div class="card">
-          <div class="card-title">Konfigurasi Sprint</div>
-          <div class="config-grid">
-            <div class="config-item">
-              <label>Hari kerja per sprint</label>
-              <div class="input-row">
-                <input type="number" id="sprint-days" value="10" min="1" max="30">
-                <span class="input-unit">hari</span>
-              </div>
-              <div class="input-hint">Default 10 hari (2 minggu)</div>
-            </div>
-            <div class="config-item">
-              <label>Scrum event & libur</label>
-              <div class="input-row">
-                <input type="number" id="ceremony-days" value="2" min="0" max="5">
-                <span class="input-unit">hari = 0 SP</span>
-              </div>
-              <div class="input-hint">Tidak ada output SP</div>
-            </div>
+      <section class="team card" aria-labelledby="team-title">
+        <div class="team-head">
+          <h2 id="team-title"></h2>
+          <div class="legend">
+            <span><i class="k-work"></i>Kerja</span>
+            <span><i class="k-leave"></i>Cuti</span>
+            <span><i class="k-event"></i>Event dan libur</span>
           </div>
         </div>
-
-        <div class="card">
-          <div class="card-title">Kapasitas SP Harian per Role</div>
-          <div class="sp-row">
-            <div class="sp-card lead">
-              <div class="sp-role-label" style="color:var(--lead)">
-                <span class="dot" style="background:var(--lead)"></span>Developer Lead
-              </div>
-              <input type="number" class="sp-input" id="sp-lead" value="0.5" min="0.5" max="30" step="0.5">
-              <div class="sp-unit">SP / hari</div>
-            </div>
-            <div class="sp-card dev">
-              <div class="sp-role-label" style="color:var(--dev)">
-                <span class="dot" style="background:var(--dev)"></span>Developer
-              </div>
-              <input type="number" class="sp-input" id="sp-dev" value="0.5" min="0.5" max="30" step="0.5">
-              <div class="sp-unit">SP / hari</div>
-            </div>
-            <div class="sp-card qa">
-              <div class="sp-role-label" style="color:var(--qa)">
-                <span class="dot" style="background:var(--qa)"></span>QA / Tester
-              </div>
-              <input type="number" class="sp-input" id="sp-qa" value="0.4" min="0.5" max="30" step="0.5">
-              <div class="sp-unit">SP / hari</div>
-            </div>
-          </div>
+        <div id="members"></div>
+        <div class="add">
+          <span>Tambah anggota</span>
+          <button class="lead" type="button" data-add="lead">Developer Lead</button>
+          <button class="dev" type="button" data-add="dev">Developer</button>
+          <button class="qa" type="button" data-add="qa">QA / Tester</button>
         </div>
-
-        <div class="card">
-          <div class="card-title">Anggota Tim</div>
-          <div class="member-list" id="member-list"></div>
-          <div class="add-buttons">
-            <button class="add-btn add-btn-lead" onclick="addMember('lead')">+ Dev Lead</button>
-            <button class="add-btn add-btn-dev" onclick="addMember('dev')">+ Developer</button>
-            <button class="add-btn add-btn-qa" onclick="addMember('qa')">+ QA / Tester</button>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- RIGHT: result (sticky) -->
-      <div class="right-panel">
-        <div class="result-card">
-
-          <div class="result-hero">
-            <div class="result-hero-top">
-              <div class="result-hero-label">Total kapasitas sprint</div>
-              <div class="health-badge" id="health-badge"></div>
-            </div>
-            <div>
-              <span class="result-sp-value" id="r-sp">—</span>
-              <span class="result-sp-unit">SP</span>
-            </div>
-            <div class="result-formula" id="r-formula">—</div>
-          </div>
-
-          <div class="metrics-grid">
-            <div class="metric-item">
-              <div class="metric-label">Lead days</div>
-              <div class="metric-val" id="r-lead-days">—</div>
-              <div class="metric-unit">hari efektif</div>
-            </div>
-            <div class="metric-item">
-              <div class="metric-label">Dev days</div>
-              <div class="metric-val" id="r-dev-days">—</div>
-              <div class="metric-unit">hari efektif</div>
-            </div>
-            <div class="metric-item">
-              <div class="metric-label">QA days</div>
-              <div class="metric-val" id="r-qa-days">—</div>
-              <div class="metric-unit">hari efektif</div>
-            </div>
-            <div class="metric-item">
-              <div class="metric-label">Total cuti</div>
-              <div class="metric-val" id="r-leave">—</div>
-              <div class="metric-unit">hari</div>
-            </div>
-          </div>
-
-          <div id="warning-box" style="display:none" class="warn-bar">
-            <span class="warn-dot"></span>
-            <span id="warning-text"></span>
-          </div>
-
-          <div class="breakdown">
-            <div class="breakdown-title">Breakdown per anggota</div>
-            <div id="r-breakdown"></div>
-          </div>
-
-          <div class="team-comp" id="team-comp"></div>
-
-        </div>
-      </div>
-
+      </section>
     </div>
   </div>
 
+  <div class="mobile-total" aria-hidden="true"><span>Kapasitas sprint</span><b id="mobile-sp"></b></div>
+  <div class="toast" id="toast" role="status" hidden><span></span><button type="button">Urungkan</button></div>
+
   <script>
-    let members = [
-      { id: 1, role: 'lead', name: 'Dev Lead', leave: 0 },
-      { id: 2, role: 'dev', name: 'Dev 1', leave: 0 },
-      { id: 3, role: 'dev', name: 'Dev 2', leave: 0 },
-      { id: 4, role: 'qa', name: 'QA 1', leave: 0 },
-    ];
-    let nextId = 5;
+    const STORAGE_KEY = 'sprint-capacity-calculator:v1';
+    const ROLES = ['lead', 'dev', 'qa'];
+    const ROLE_NAME = { lead: 'Developer Lead', dev: 'Developer', qa: 'QA / Tester' };
+    const ROLE_PREFIX = { lead: 'Dev Lead', dev: 'Dev', qa: 'QA' };
+    const MAX_DAYS = 30, MIN_RATE = 0.1, MAX_RATE = 30, MAX_NAME = 40;
 
-    const roleColor = { lead: '#b45309', dev: '#1d4ed8', qa: '#15803d' };
-    const roleBadge = { lead: 'badge-lead', dev: 'badge-dev', qa: 'badge-qa' };
-    const roleCardCls = { lead: 'role-lead', dev: 'role-dev', qa: 'role-qa' };
-    const roleLabel = { lead: 'LEAD', dev: 'DEV', qa: 'QA' };
+    const $ = id => document.getElementById(id);
+    const roundTo = (n, step) => Math.round(Math.round(n / step) * step * 1000) / 1000;
+    const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
+    const fmt = n => n.toLocaleString('id-ID', { maximumFractionDigits: 2 });
+    // Terima "0,5" maupun "0.5". Selain angka menghasilkan NaN.
+    const parse = s => /^-?(\d+([.,]\d*)?|[.,]\d+)$/.test(s.trim()) ? parseFloat(s.trim().replace(',', '.')) : NaN;
 
-    function addMember(role) {
-      const count = members.filter(m => m.role === role).length + 1;
-      const name = role === 'lead' ? 'Dev Lead' : role === 'dev' ? `Dev ${count}` : `QA ${count}`;
-      members.push({ id: nextId++, role, name, leave: 0 });
-      renderMembers(); calc();
-    }
-    function removeMember(id) {
-      if (members.length <= 1) return;
-      members = members.filter(m => m.id !== id);
-      renderMembers(); calc();
-    }
-    function updateMember(id, field, val) {
-      const m = members.find(x => x.id === id);
-      if (m) { m[field] = val; calc(); }
-    }
+    /* ── Data ── */
+    const defaults = () => ({
+      days: 10,
+      event: 2,
+      rates: { lead: 0.5, dev: 0.5, qa: 0.4 },
+      members: [
+        { id: 1, role: 'lead', name: 'Dev Lead', leave: 0 },
+        { id: 2, role: 'dev', name: 'Dev 1', leave: 0 },
+        { id: 3, role: 'dev', name: 'Dev 2', leave: 0 },
+        { id: 4, role: 'qa', name: 'QA 1', leave: 0 },
+      ],
+    });
 
-    function renderMembers() {
-      document.getElementById('member-list').innerHTML = members.map(m => `
-    <div class="member-card ${roleCardCls[m.role]}">
-      <div class="member-top">
-        <span class="role-badge ${roleBadge[m.role]}">${roleLabel[m.role]}</span>
-        <input class="member-name" type="text" value="${m.name}"
-          oninput="updateMember(${m.id},'name',this.value)">
-        ${members.length > 1
-          ? `<button class="remove-btn" onclick="removeMember(${m.id})">✕</button>`
-          : ''}
-      </div>
-      <div class="leave-row">
-        <span class="leave-label">Cuti sprint ini</span>
-        <input class="leave-input" type="number" min="0" value="${m.leave}"
-          oninput="updateMember(${m.id},'leave',+this.value)">
-        <span class="leave-unit">hari</span>
-      </div>
-    </div>
-  `).join('');
+    // Data tersimpan bisa rusak atau diedit manual, jadi selalu dirapikan sebelum dipakai.
+    function sanitize(raw) {
+      const d = defaults();
+      if (!raw || typeof raw !== 'object') return d;
+      const num = (v, fallback, min, max, step) =>
+        typeof v === 'number' && isFinite(v) ? roundTo(clamp(v, min, max), step) : fallback;
+      const s = { days: num(raw.days, d.days, 1, MAX_DAYS, 1), rates: {}, members: [] };
+      s.event = num(raw.event, Math.min(d.event, s.days), 0, s.days, 0.5);
+      ROLES.forEach(r => s.rates[r] = num(raw.rates && raw.rates[r], d.rates[r], MIN_RATE, MAX_RATE, 0.01));
+      const list = Array.isArray(raw.members) ? raw.members.filter(m => m && ROLES.includes(m.role)) : [];
+      list.forEach((m, i) => s.members.push({
+        id: i + 1,
+        role: m.role,
+        name: (typeof m.name === 'string' && m.name.trim().slice(0, MAX_NAME)) || nextName(m.role, s.members),
+        leave: num(m.leave, 0, 0, s.days - s.event, 0.5),
+      }));
+      if (!s.members.length) s.members = d.members;
+      return s;
     }
 
-    function g(id) { return parseFloat(document.getElementById(id).value) || 0; }
+    function load() {
+      try { return sanitize(JSON.parse(localStorage.getItem(STORAGE_KEY))); }
+      catch (e) { return defaults(); }
+    }
 
-    function calc() {
-      const sprintDays = g('sprint-days');
-      const ceremonyDays = g('ceremony-days');
-      const spMap = { lead: g('sp-lead'), dev: g('sp-dev'), qa: g('sp-qa') };
+    function save() {
+      let ok = true;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      catch (e) { ok = false; }
+      $('save-status').textContent = ok
+        ? 'Tersimpan otomatis di browser ini'
+        : 'Browser ini memblokir penyimpanan. Data hilang saat halaman ditutup.';
+      $('save-status').classList.toggle('is-error', !ok);
+    }
 
-      let totalSp = 0, totalLeave = 0, leadDays = 0, devDays = 0, qaDays = 0;
-      const breakdown = [];
+    // Pakai nomor terkecil yang belum dipakai, supaya nama tidak dobel setelah ada yang dihapus.
+    function nextName(role, members) {
+      const used = new Set(members.map(m => m.name.trim().toLowerCase()));
+      const prefix = ROLE_PREFIX[role];
+      if (role === 'lead' && !used.has(prefix.toLowerCase())) return prefix;
+      let n = role === 'lead' ? 2 : 1;
+      while (used.has(`${prefix} ${n}`.toLowerCase())) n++;
+      return `${prefix} ${n}`;
+    }
 
-      members.forEach(m => {
-        const leave = Math.min(m.leave || 0, sprintDays);
-        const effectiveDays = Math.max(0, sprintDays - ceremonyDays - leave);
-        const sp = effectiveDays * spMap[m.role];
-        totalSp += sp;
+    /* ── Perhitungan (rumus sama dengan versi sebelumnya) ── */
+    function compute() {
+      const event = Math.min(state.event, state.days);
+      const base = state.days - event;
+      const roles = {};
+      ROLES.forEach(r => roles[r] = { count: 0, days: 0, sp: 0 });
+      let total = 0, max = 0, totalLeave = 0;
+      const rows = state.members.map(m => {
+        const leave = Math.min(m.leave, base);
+        const days = base - leave;
+        const sp = days * state.rates[m.role];
+        roles[m.role].count++;
+        roles[m.role].days += days;
+        roles[m.role].sp += sp;
+        total += sp;
+        max += base * state.rates[m.role];
         totalLeave += leave;
-        if (m.role === 'lead') leadDays += effectiveDays;
-        else if (m.role === 'dev') devDays += effectiveDays;
-        else qaDays += effectiveDays;
-        breakdown.push({ ...m, effectiveDays, sp, leave });
+        return { id: m.id, leave, days, sp };
+      });
+      return { event, base, roles, rows, total, max, totalLeave,
+        leaveRatio: totalLeave / (state.members.length * state.days) };
+    }
+
+    // Story point di Jira selalu bulat. Total dibulatkan ke bawah supaya tidak over-commit.
+    // toFixed membuang sisa floating point, misalnya 7,999999 menjadi 8.
+    const wholeSp = n => Math.floor(+n.toFixed(6));
+
+    // Bagi total bulat ke tiap role, sisa diberikan ke pecahan terbesar, jadi jumlahnya selalu sama dengan total.
+    function splitWhole(values, total) {
+      const out = values.map(wholeSp);
+      const order = values.map((v, i) => [+(v - out[i]).toFixed(6), i]).sort((a, b) => b[0] - a[0]);
+      const rest = total - out.reduce((a, b) => a + b, 0);
+      for (let k = 0; k < rest; k++) out[order[k][1]]++;
+      return out;
+    }
+
+    /* ── Stepper: input angka dengan validasi ── */
+    // opt: { id, label, step, snap, min, max(), unit, get(), set(v), commit(), noteEl }
+    function makeStepper(opt) {
+      const box = document.createElement('div');
+      box.className = 'stepper';
+      box.innerHTML = '<button type="button" tabindex="-1">−</button>' +
+        '<input type="text" inputmode="decimal" role="spinbutton" autocomplete="off">' +
+        '<button type="button" tabindex="-1">+</button>';
+      const [minus, input, plus] = box.children;
+      if (opt.id) input.id = opt.id;
+      else input.setAttribute('aria-label', opt.label);
+      minus.setAttribute('aria-label', `Kurangi ${opt.label}`);
+      plus.setAttribute('aria-label', `Tambah ${opt.label}`);
+
+      const note = msg => {
+        opt.noteEl.textContent = msg;
+        box.classList.toggle('has-note', !!msg);
+        input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+      };
+      const sync = () => {
+        const v = opt.get();
+        if (document.activeElement !== input) input.value = fmt(v);
+        input.setAttribute('aria-valuenow', v);
+        input.setAttribute('aria-valuemin', opt.min);
+        input.setAttribute('aria-valuemax', opt.max());
+        minus.disabled = v <= opt.min;
+        plus.disabled = v >= opt.max();
+      };
+      const step = dir => {
+        note('');
+        opt.set(clamp(roundTo(opt.get() + dir * opt.step, opt.snap), opt.min, opt.max()));
+        opt.commit();
+        input.value = fmt(opt.get());
+        update();
+      };
+
+      input.addEventListener('input', () => {
+        const v = parse(input.value);
+        if (isNaN(v)) {
+          note(input.value.trim() ? `Isi dengan angka. Sementara dihitung ${fmt(opt.get())}.` : '');
+          return;
+        }
+        const used = clamp(roundTo(v, opt.snap), opt.min, opt.max());
+        if (v < opt.min) note(`Minimal ${fmt(opt.min)} ${opt.unit}, jadi dihitung ${fmt(used)}.`);
+        else if (v > opt.max()) note(`Maksimal ${fmt(opt.max())} ${opt.unit}, jadi dihitung ${fmt(used)}.`);
+        else if (used !== v) note(`Dibulatkan ke ${fmt(used)} ${opt.unit}.`);
+        else note('');
+        opt.set(used);
+        update();
+      });
+      input.addEventListener('focus', () => input.select());
+      input.addEventListener('blur', () => {
+        note('');
+        opt.commit();
+        input.value = fmt(opt.get());
+        update();
+      });
+      input.addEventListener('keydown', e => {
+        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); step(e.key === 'ArrowUp' ? 1 : -1); }
+        else if (e.key === 'Enter') input.blur();
+      });
+      minus.addEventListener('click', () => step(-1));
+      plus.addEventListener('click', () => step(1));
+
+      steppers.push({ box, sync });
+      return box;
+    }
+
+    function makeNote() {
+      const p = document.createElement('p');
+      p.className = 'note';
+      p.setAttribute('role', 'alert');
+      return p;
+    }
+
+    // Setelah hari sprint/event selesai diubah, cuti dan event tidak boleh melebihi hari yang tersedia.
+    function fitToSprint() {
+      state.event = Math.min(state.event, state.days);
+      state.members.forEach(m => m.leave = Math.min(m.leave, state.days - state.event));
+    }
+
+    /* ── Render ── */
+    let steppers = [];
+    let rowEls = {};
+
+    function render() {
+      steppers = [];
+      rowEls = {};
+
+      const daysNote = makeNote(), eventNote = makeNote();
+      $('slot-days').replaceChildren(makeStepper({
+        id: 'sprint-days', label: 'hari kerja sprint', unit: 'hari', step: 1, snap: 1, min: 1, max: () => MAX_DAYS,
+        get: () => state.days, set: v => state.days = v, commit: fitToSprint, noteEl: daysNote,
+      }));
+      $('note-days').replaceChildren(daysNote);
+      $('slot-event').replaceChildren(makeStepper({
+        id: 'event-days', label: 'hari scrum event dan libur', unit: 'hari', step: 1, snap: 0.5, min: 0, max: () => state.days,
+        get: () => Math.min(state.event, state.days), set: v => state.event = v, commit: fitToSprint, noteEl: eventNote,
+      }));
+      $('note-event').replaceChildren(eventNote);
+
+      $('rates').replaceChildren(...ROLES.flatMap(renderRate));
+      $('members').replaceChildren(...ROLES.flatMap(role => state.members.filter(m => m.role === role)).map(renderMember));
+      $('team-title').textContent = `Anggota tim (${state.members.length})`;
+      update();
+    }
+
+    function renderRate(role) {
+      const field = document.createElement('div');
+      field.className = 'field';
+      field.innerHTML = `<label for="rate-${role}">${ROLE_NAME[role]}</label>`;
+      const note = makeNote();
+      field.append(makeStepper({
+        id: `rate-${role}`, label: `SP per hari ${ROLE_NAME[role]}`, unit: 'SP', step: 0.1, snap: 0.01, min: MIN_RATE, max: () => MAX_RATE,
+        get: () => state.rates[role], set: v => state.rates[role] = v, commit: () => { }, noteEl: note,
+      }));
+      return [field, note];
+    }
+
+    const initials = name => {
+      const words = name.trim().split(/\s+/).map(w => [...w][0]);
+      return (words.length > 1 ? words[0] + words[words.length - 1] : words[0]).toUpperCase();
+    };
+
+    function renderMember(m) {
+      const row = document.createElement('div');
+      row.className = `member ${m.role}`;
+      row.innerHTML = `<div class="avatar" aria-hidden="true"></div>
+        <div class="who">
+          <input class="member-name" type="text" maxlength="${MAX_NAME}" aria-label="Nama anggota" autocomplete="off">
+          <small>${ROLE_NAME[m.role]}</small>
+        </div>
+        <div class="days"><div class="strip" role="img"></div><div class="day-count"></div></div>
+        <div class="leave-field"><span>Cuti</span></div>
+        <button class="remove" type="button">×</button>`;
+
+      // Nama diisi lewat .value, bukan disisipkan ke HTML, jadi karakter seperti " dan < aman.
+      const name = row.querySelector('.member-name');
+      const remove = row.querySelector('.remove');
+      const syncName = () => {
+        remove.setAttribute('aria-label', `Hapus ${m.name}`);
+        row.querySelector('.avatar').textContent = initials(m.name);
+      };
+      name.value = m.name;
+      syncName();
+      name.addEventListener('input', () => {
+        if (name.value.trim()) { m.name = name.value.trim(); syncName(); save(); }
+      });
+      name.addEventListener('blur', () => name.value = m.name);
+      name.addEventListener('keydown', e => { if (e.key === 'Enter') name.blur(); });
+
+      remove.disabled = state.members.length <= 1;
+      if (remove.disabled) remove.title = 'Minimal harus ada satu anggota';
+      remove.addEventListener('click', () => removeMember(m.id));
+
+      const note = makeNote();
+      row.querySelector('.leave-field').append(makeStepper({
+        label: `hari cuti ${m.name}`, unit: 'hari', step: 1, snap: 0.5, min: 0,
+        max: () => Math.max(0, state.days - state.event),
+        get: () => Math.min(m.leave, Math.max(0, state.days - state.event)),
+        set: v => m.leave = v, commit: () => { }, noteEl: note,
+      }));
+      row.append(note);
+      rowEls[m.id] = row;
+      return row;
+    }
+
+    // Satu kotak = satu hari sprint. Setengah hari mengisi setengah kotak.
+    function stripHtml(work, leave) {
+      let html = '';
+      for (let d = 0; d < state.days; d++) {
+        const part = (from, to) => Math.max(0, Math.min(d + 1, to) - Math.max(d, from)) * 100;
+        const w = part(0, work), l = part(work, work + leave), e = 100 - w - l;
+        html += '<i>' + [['work', w], ['leave', l], ['event', e]]
+          .filter(p => p[1] > 0).map(p => `<b class="${p[0]}" style="width:${p[1]}%"></b>`).join('') + '</i>';
+      }
+      return html;
+    }
+
+    // Hanya memperbarui angka, tidak membuat ulang input, jadi fokus dan kursor tidak hilang.
+    function update() {
+      const r = compute();
+      steppers.forEach(s => s.sync());
+      $('eff-days').textContent = `${fmt(r.base)} hari`;
+
+      r.rows.forEach(x => {
+        const row = rowEls[x.id];
+        const strip = row.querySelector('.strip');
+        strip.innerHTML = stripHtml(x.days, x.leave);
+        strip.setAttribute('aria-label',
+          `${fmt(x.days)} hari kerja, ${fmt(x.leave)} hari cuti, ${fmt(r.event)} hari event dan libur`);
+        row.querySelector('.day-count').textContent = `${fmt(x.days)} hari`;
       });
 
-      document.getElementById('r-sp').textContent = Math.round(totalSp);
-      document.getElementById('r-lead-days').textContent = leadDays;
-      document.getElementById('r-dev-days').textContent = devDays;
-      document.getElementById('r-qa-days').textContent = qaDays;
-      document.getElementById('r-leave').textContent = totalLeave;
+      const total = wholeSp(r.total), max = wholeSp(r.max);
+      $('total-sp').textContent = fmt(total);
+      $('mobile-sp').textContent = `${fmt(total)} SP`;
+      $('rounding').textContent = +r.total.toFixed(6) === total ? '' : `Dibulatkan ke bawah dari ${fmt(r.total)}`;
+      $('clear-leave').disabled = r.totalLeave === 0;
 
-      const effDays = sprintDays - ceremonyDays;
-      const lc = members.filter(m => m.role === 'lead').length;
-      const dc = members.filter(m => m.role === 'dev').length;
-      const qc = members.filter(m => m.role === 'qa').length;
-      const parts = [];
-      if (lc) parts.push(`${lc}L × ${effDays}d × ${spMap.lead} SP`);
-      if (dc) parts.push(`${dc}D × ${effDays}d × ${spMap.dev} SP`);
-      if (qc) parts.push(`${qc}Q × ${effDays}d × ${spMap.qa} SP`);
-      document.getElementById('r-formula').textContent =
-        parts.join('\n+ ') + (totalLeave > 0 ? '\n− cuti' : '');
+      let level = 'full', title = 'Kapasitas penuh', detail = 'Tidak ada cuti di sprint ini.';
+      if (r.base === 0) {
+        level = 'low'; title = 'Tidak ada hari kerja';
+        detail = 'Event dan libur menghabiskan semua hari sprint.';
+      } else if (r.totalLeave > 0) {
+        level = r.leaveRatio < .15 ? 'reduced' : 'low';
+        title = level === 'reduced' ? 'Kapasitas berkurang' : 'Kapasitas rendah';
+        detail = max > total
+          ? `Cuti ${fmt(r.totalLeave)} hari mengurangi ${fmt(max - total)} SP dari maksimum ${fmt(max)} SP.`
+          : `Cuti ${fmt(r.totalLeave)} hari belum mengubah kapasitas bulatnya.`;
+      }
+      $('health').className = `health ${level}`;
+      $('health').querySelector('strong').textContent = title;
+      $('health').querySelector('span').textContent = detail;
 
-      const leaveRatio = totalLeave / (members.length * sprintDays);
-      let hc, ht, hbg, hbdr;
-      if (leaveRatio === 0) { hc = '#15803d'; ht = 'Full capacity'; hbg = 'rgba(21,128,61,.15)'; hbdr = 'rgba(21,128,61,.3)'; }
-      else if (leaveRatio < .15) { hc = '#d97706'; ht = 'Reduced'; hbg = 'rgba(217,119,6,.12)'; hbdr = 'rgba(217,119,6,.3)'; }
-      else { hc = '#dc2626'; ht = 'Low capacity'; hbg = 'rgba(220,38,38,.12)'; hbdr = 'rgba(220,38,38,.3)'; }
-      const hb = document.getElementById('health-badge');
-      hb.style.cssText = `color:${hc};background:${hbg};border-color:${hbdr}`;
-      hb.innerHTML = `<span class="health-dot" style="background:${hc}"></span>${ht}`;
-
-      document.getElementById('r-breakdown').innerHTML = breakdown.map(m => {
-        const pct = totalSp > 0 ? (m.sp / totalSp * 100) : 0;
-        return `
-      <div class="bd-row">
-        <div class="bd-top">
-          <span class="role-badge ${roleBadge[m.role]}">${roleLabel[m.role]}</span>
-          <span class="bd-name">${m.name}</span>
-          <div class="bd-meta">
-            ${m.leave > 0 ? `<span class="bd-leave-tag">−${m.leave}h</span>` : ''}
-            <span class="bd-days">${m.effectiveDays}d</span>
-            <span class="bd-sp" style="color:${roleColor[m.role]}">${Math.round(m.sp)} SP</span>
-          </div>
-        </div>
-        <div class="bd-bar-wrap">
-          <div class="bd-bar" style="width:${pct}%;background:${roleColor[m.role]}"></div>
-        </div>
-      </div>`;
+      const pct = role => r.total > 0 ? r.roles[role].sp / r.total * 100 : 0;
+      $('split').innerHTML = ROLES.filter(role => pct(role) > 0)
+        .map(role => `<i class="${role}" style="width:${pct(role)}%"></i>`).join('');
+      const whole = splitWhole(ROLES.map(role => r.roles[role].sp), total);
+      $('role-rows').innerHTML = ROLES.map((role, i) => {
+        const x = r.roles[role];
+        return `<div class="role-row ${role}"><span><i></i>${ROLE_NAME[role]}</span><b>${fmt(whole[i])} SP</b>
+          ${x.count} orang, ${fmt(x.days)} hari</div>`;
       }).join('');
 
-      const wb = document.getElementById('warning-box');
-      if (totalLeave > 0) {
-        document.getElementById('warning-text').textContent =
-          `${totalLeave} hari cuti terdeteksi — kapasitas sprint berkurang dari maksimum.`;
-        wb.style.display = 'flex';
-      } else { wb.style.display = 'none'; }
-
-      document.getElementById('team-comp').innerHTML = `
-    <div class="comp-row">
-      <span class="comp-dot" style="background:var(--lead)"></span>
-      <span class="comp-label">Dev Lead</span>
-      <span class="comp-val">${lc} orang</span>
-    </div>
-    <div class="comp-row">
-      <span class="comp-dot" style="background:var(--dev)"></span>
-      <span class="comp-label">Developer</span>
-      <span class="comp-val">${dc} orang</span>
-    </div>
-    <div class="comp-row">
-      <span class="comp-dot" style="background:var(--qa)"></span>
-      <span class="comp-label">Tester / QA</span>
-      <span class="comp-val">${qc} orang</span>
-    </div>
-    <div class="comp-divider"></div>
-    <div class="comp-eff-row">
-      <span class="comp-eff-label">Hari efektif per orang</span>
-      <span class="comp-eff-val">${effDays} hari</span>
-    </div>
-  `;
+      save();
     }
 
-    ['sprint-days', 'ceremony-days', 'sp-lead', 'sp-dev', 'sp-qa'].forEach(id =>
-      document.getElementById(id).addEventListener('input', calc)
-    );
-    renderMembers(); calc();
+    /* ── Aksi ── */
+    const snapshot = () => JSON.parse(JSON.stringify(state));
+
+    function addMember(role) {
+      hideToast();
+      const id = Math.max(0, ...state.members.map(m => m.id)) + 1;
+      state.members.push({ id, role, name: nextName(role, state.members), leave: 0 });
+      render();
+      const input = rowEls[id].querySelector('.member-name');
+      input.focus();
+      input.select();
+    }
+
+    function removeMember(id) {
+      if (state.members.length <= 1) return;
+      const before = snapshot();
+      const m = state.members.find(x => x.id === id);
+      state.members = state.members.filter(x => x.id !== id);
+      render();
+      showToast(`${m.name} dihapus.`, before);
+    }
+
+    let toastTimer;
+    function hideToast() { clearTimeout(toastTimer); $('toast').hidden = true; }
+    function showToast(message, before) {
+      clearTimeout(toastTimer);
+      const toast = $('toast');
+      toast.querySelector('span').textContent = message;
+      toast.querySelector('button').onclick = () => { state = before; hideToast(); render(); };
+      toast.hidden = false;
+      toastTimer = setTimeout(hideToast, 8000);
+    }
+
+    document.querySelectorAll('[data-add]').forEach(btn => {
+      btn.setAttribute('aria-label', `Tambah ${ROLE_NAME[btn.dataset.add]}`);
+      btn.addEventListener('click', () => addMember(btn.dataset.add));
+    });
+    $('clear-leave').addEventListener('click', () => {
+      const before = snapshot();
+      state.members.forEach(m => m.leave = 0);
+      render();
+      showToast('Semua cuti dikosongkan.', before);
+    });
+    $('reset').addEventListener('click', () => {
+      const before = snapshot();
+      state = defaults();
+      render();
+      showToast('Semua data kembali ke awal.', before);
+    });
+
+    let state = load();
+    render();
   </script>
 </body>
 
