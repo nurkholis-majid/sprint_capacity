@@ -431,7 +431,6 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
       catch (e) { ok = false; }
       $('save-status').textContent = ok
-        ? 'Tersimpan otomatis di browser ini'
         : 'Browser ini memblokir penyimpanan. Data hilang saat halaman ditutup.';
       $('save-status').classList.toggle('is-error', !ok);
     }
